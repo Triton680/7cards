@@ -1,0 +1,8 @@
+# État local de la CLI Supabase (jamais à commiter)
+supabase/.temp/
+supabase/functions/.env
+
+# Secrets locaux éventuels
+.env
+.env.*
+!.env.example
