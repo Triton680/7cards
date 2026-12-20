@@ -192,6 +192,22 @@ select:focus,input[type=text]:focus,input[type=password]:focus{border-color:var(
 .ck input[type=checkbox]:checked::after{left:21px;background:#fff}
 .ck input[type=checkbox]:focus-visible{outline:3px solid rgba(149,201,94,.85);outline-offset:2px}
 
+
+/* ---------- Thèmes de plateau débloquables ---------- */
+#themes{margin-top:18px}
+#themes h3{font-size:.82rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#themeProg{margin:5px 0 10px;color:var(--muted);font-size:.88rem}
+#themeGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.thm{position:relative;text-align:left;padding:9px;border-radius:11px;background:#33302c;border:2px solid transparent;border-bottom:4px solid #201e1c}
+.thm:hover{background:#3d3a37}
+.thm.on{border-color:var(--green);box-shadow:0 0 0 2px rgba(129,182,74,.35)}
+.thm.locked{opacity:.62;cursor:not-allowed}
+.thm .sw{display:block;height:44px;border-radius:8px;border:4px solid var(--fr,#4a3520);box-shadow:inset 0 0 18px rgba(0,0,0,.5);margin-bottom:7px}
+.thm b{display:block;font-size:.92rem;line-height:1.2}
+.thm small{display:block;color:var(--muted);font-size:.78rem;font-weight:600;margin-top:2px}
+.thm .lk{position:absolute;top:14px;right:14px;font-size:1rem;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+#themeMsg{min-height:1.3em;margin-top:8px;color:var(--gold);font-size:.88rem;font-weight:700}
+
 /* ---------- Écran de jeu ---------- */
 #game{max-width:980px;margin:0 auto;display:grid;gap:12px}
 #game header{display:flex;gap:12px;align-items:center}
@@ -222,18 +238,19 @@ select:focus,input[type=text]:focus,input[type=password]:focus{border-color:var(
 .b1{background:repeating-linear-gradient(45deg,#16396b,#16396b 3px,#3a73c4 3px,#3a73c4 6px)}
 .b2{background:repeating-linear-gradient(45deg,#171512,#171512 3px,#a88a3c 3px,#a88a3c 6px)}
 #board{
+  --b1:#17684c;--b2:#0d4630;--b3:#093626;--frame:#4a3520;--line:rgba(232,200,114,.35);--nx:rgba(232,200,114,.75);
   display:grid;gap:7px;padding:clamp(10px,2vw,18px);border-radius:16px;
   background:
     radial-gradient(760px 380px at 50% 42%,rgba(255,255,255,.09),transparent 65%),
     repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 2px,transparent 2px 5px),
-    radial-gradient(ellipse at 50% 45%,#17684c,#0d4630 68%,#093626);
-  border:9px solid #4a3520;
-  outline:1px solid rgba(232,200,114,.35);outline-offset:-14px;
+    radial-gradient(ellipse at 50% 45%,var(--b1),var(--b2) 68%,var(--b3));
+  border:9px solid var(--frame);
+  outline:1px solid var(--line);outline-offset:-14px;
   box-shadow:inset 0 0 70px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.08),0 22px 44px rgba(0,0,0,.45);
 }
 .row{display:grid;grid-template-columns:repeat(13,1fr);gap:clamp(2px,.55vw,6px)}
 .slot{aspect-ratio:180/262;border-radius:7px;position:relative;background:rgba(0,0,0,.16);box-shadow:inset 0 1px 4px rgba(0,0,0,.35)}
-.slot.nx{border:2px dashed rgba(232,200,114,.75);background:rgba(232,200,114,.08);animation:nxpulse 1.6s ease-in-out infinite}
+.slot.nx{border:2px dashed var(--nx);background:rgba(255,255,255,.06);animation:nxpulse 1.6s ease-in-out infinite}
 @keyframes nxpulse{0%,100%{box-shadow:inset 0 0 0 rgba(232,200,114,0)}50%{box-shadow:inset 0 0 14px rgba(232,200,114,.35)}}
 .c{
   aspect-ratio:180/262;background:linear-gradient(165deg,#fffdf6,var(--cream) 60%,#f0e8d8);color:#1c1a17;
@@ -440,6 +457,12 @@ textarea{
       <label><input type="checkbox" id="ch"> Chrono 20 s par tour</label>
       <label class="wide"><input type="checkbox" id="pr"> Coach 🎓 (conseils + analyse de chaque coup)</label>
     </div>
+    <div id="themes">
+      <h3>🎨 Thème du plateau</h3>
+      <p id="themeProg"></p>
+      <div id="themeGrid"></div>
+      <p id="themeMsg" role="status"></p>
+    </div>
   </aside>
 </main>
 <section id="game" hidden>
@@ -507,8 +530,35 @@ for(let i=1;i<8;i++)$('#n').add(new Option(i+(i>1?' IA':' IA'),i));
 $('#avs').innerHTML=AV.map((a,i)=>`<button data-i="${i}">${a}</button>`).join('');
 const avSel=()=>document.querySelectorAll('#avs button').forEach(b=>b.classList.toggle('on',+b.dataset.i===P.av));
 $('#avs').onclick=e=>{const b=e.target.closest('button');if(b){P.av=+b.dataset.i;avSel()}};
+
+// ---- Thèmes de plateau débloquables (Elo / heures de jeu) ----
+const THEMES=[
+ {id:'classique',name:'Feutre classique',cond:'Toujours débloqué',b:['#17684c','#0d4630','#093626'],frame:'#4a3520',line:'rgba(232,200,114,.35)',nx:'rgba(232,200,114,.75)'},
+ {id:'bois',name:'Bois chess.com',cond:'30 min de jeu',min:1800,b:['#b58863','#9a6b45','#7a5233'],frame:'#3d2a18',line:'rgba(240,217,181,.4)',nx:'rgba(240,217,181,.85)'},
+ {id:'saphir',name:'Nuit saphir',cond:'1100 Elo',elo:1100,b:['#1d4e89','#16396b','#0d2447'],frame:'#0a1830',line:'rgba(140,190,255,.4)',nx:'rgba(140,190,255,.85)'},
+ {id:'rubis',name:'Rubis royal',cond:'1 h de jeu',min:3600,b:['#8c2438','#6d1626','#4a0e1a'],frame:'#2b0a10',line:'rgba(232,200,114,.45)',nx:'rgba(232,200,114,.9)'},
+ {id:'foret',name:'Forêt brumeuse',cond:'1300 Elo',elo:1300,b:['#2e6b4f','#1d4d38','#123324'],frame:'#1c2b1e',line:'rgba(170,230,190,.4)',nx:'rgba(170,230,190,.85)'},
+ {id:'sunset',name:'Coucher de soleil',cond:'2 h de jeu',min:7200,b:['#c65d3a','#9c3d2e','#66202a'],frame:'#33141c',line:'rgba(255,205,150,.45)',nx:'rgba(255,205,150,.9)'},
+ {id:'glace',name:'Glace arctique',cond:'1500 Elo',elo:1500,b:['#3a7ca5','#2a5a7d','#1a3d57'],frame:'#10222f',line:'rgba(200,240,255,.5)',nx:'rgba(200,240,255,.9)'},
+ {id:'violet',name:'Violet néon',cond:'5 h de jeu',min:18000,b:['#5b2a86','#3d1a5e','#26103e'],frame:'#150826',line:'rgba(220,160,255,.5)',nx:'rgba(220,160,255,.9)'},
+ {id:'or',name:'Or noir',cond:'1700 Elo',elo:1700,b:['#3a352a','#26231c','#14120d'],frame:'#0c0b08',line:'rgba(232,200,114,.6)',nx:'rgba(232,200,114,.95)'},
+ {id:'legende',name:'Légende 7CARDS',cond:'2000 Elo ou 10 h de jeu',elo:2000,min:36000,any:1,b:['#17684c','#0d4630','#093626'],frame:'#c9a24a',line:'rgba(232,200,114,.8)',nx:'rgba(255,225,140,1)'},
+];
+const playHours=()=>((P.playSec||0)/3600);
+const thmUnlocked=t=>!!P.unlockAll||(!t.elo&&!t.min)||(t.any?((P.elo||1000)>=t.elo||(P.playSec||0)>=t.min):(t.elo?(P.elo||1000)>=t.elo:(P.playSec||0)>=t.min));
+function applyTheme(){const t=THEMES.find(x=>x.id===P.theme&&thmUnlocked(x))||THEMES[0];P.theme=t.id;
+ const b=$('#board');if(b){b.style.setProperty('--b1',t.b[0]);b.style.setProperty('--b2',t.b[1]);b.style.setProperty('--b3',t.b[2]);b.style.setProperty('--frame',t.frame);b.style.setProperty('--line',t.line);b.style.setProperty('--nx',t.nx)}}
+function fmtPlay(){const m=Math.floor((P.playSec||0)/60);return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')}
+function renderThemes(){const g=$('#themeGrid');if(!g)return;applyTheme();
+ $('#themeProg').textContent=(P.unlockAll?'👑 Compte créateur : tout est débloqué. ':'')+'Elo '+(P.elo||1000)+' · Temps de jeu '+fmtPlay()+' · '+THEMES.filter(thmUnlocked).length+'/'+THEMES.length+' thèmes débloqués';
+ g.innerHTML=THEMES.map(t=>{const u=thmUnlocked(t);return `<button type="button" class="thm ${P.theme===t.id?'on':''} ${u?'':'locked'}" data-thm="${t.id}" aria-pressed="${P.theme===t.id}"><span class="sw" style="--fr:${t.frame};background:radial-gradient(ellipse at 50% 45%,${t.b[0]},${t.b[1]} 68%,${t.b[2]})"></span>${u?'':'<span class="lk">🔒</span>'}<b>${t.name}</b><small>${u?(P.theme===t.id?'✓ Actif':'Débloqué'):t.cond}</small></button>`}).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-thm]');if(!b)return;const t=THEMES.find(x=>x.id===b.dataset.thm);
+ if(!thmUnlocked(t)){$('#themeMsg').textContent='🔒 '+t.name+' : '+t.cond+' pour le débloquer.';return}
+ P.theme=t.id;$('#themeMsg').textContent='🎨 Thème « '+t.name+' » appliqué !';save();renderThemes()});
+setInterval(()=>{if(!$('#game').hidden&&!(typeof G!=='undefined'&&G&&G.over)){P.playSec=(P.playSec||0)+10;if(P.playSec%60===0)save()}},10000);
+
 const botDelay=()=>Math.round((+P.sp||1400)*(.85+Math.random()*.4));
-function fill(){P.sp={300:600,700:1400,1200:2400}[P.sp]||P.sp;if(![600,1400,2400].includes(+P.sp))P.sp=1400;$('#nm').value=P.name;$('#n').value=P.n;$('#df').value=P.df;$('#sp').value=P.sp;$('#bk').value=P.bk;$('#so').checked=P.so;$('#an').checked=P.an;$('#ah').checked=P.ah;$('#pe').checked=P.pe;$('#pr').checked=P.pr;avSel()}
+function fill(){P.sp={300:600,700:1400,1200:2400}[P.sp]||P.sp;if(![600,1400,2400].includes(+P.sp))P.sp=1400;$('#nm').value=P.name;$('#n').value=P.n;$('#df').value=P.df;$('#sp').value=P.sp;$('#bk').value=P.bk;$('#so').checked=P.so;$('#an').checked=P.an;$('#ah').checked=P.ah;$('#pe').checked=P.pe;$('#pr').checked=P.pr;avSel();renderThemes()}
 function read(){Object.assign(P,{name:$('#nm').value.trim()||'Joueur',n:+$('#n').value,df:$('#df').value,sp:+$('#sp').value,bk:+$('#bk').value,so:$('#so').checked,an:$('#an').checked,ah:$('#ah').checked,pe:$('#pe').checked,pr:$('#pr').checked});
  R.aceHigh=P.ah;R.pen=P.pe;document.body.classList.toggle('noanim',!P.an);save()}
 fill();$('#sp').onchange=()=>{P.sp=+$('#sp').value;save()};
@@ -623,7 +673,7 @@ async function join(){try{const pc=new RTCPeerConnection(ICE);
  await pc.setRemoteDescription(dec($('#ic').value));await pc.setLocalDescription(await pc.createAnswer());await wait(pc);
  $('#ro').innerHTML=`<p>Envoie ce code à l’hôte, puis attends le début de la partie :</p><textarea readonly onclick="this.select()">${enc(pc.localDescription)}</textarea>`}catch(e){$('#ro').textContent='Code invalide'}}
 $('#mp').onclick=()=>{modal(`<h2>Jouer en ligne</h2><p>Connexion directe entre navigateurs (WebRTC), sans serveur : vous vous échangez deux codes par message. L’hôte fait tourner la partie et chacun ne voit que ses propres cartes.</p><button class="p" id="mk">Créer un salon</button><button id="jn">Rejoindre un salon</button>`);$('#mk').onclick=()=>{read();lobby()};$('#jn').onclick=joinUI};
-$('#quit').onclick=()=>{if(G)G.over=true;peers.forEach(p=>{try{p.pc.close()}catch(e){}});peers=[];if(up){try{up.close()}catch(e){}up=null}inv='';RK2=0;MM=0;mmStop();upElo();$('#game').hidden=true;$('#menu').hidden=false;$('#mod').hidden=true};
+$('#quit').onclick=()=>{if(G)G.over=true;peers.forEach(p=>{try{p.pc.close()}catch(e){}});peers=[];if(up){try{up.close()}catch(e){}up=null}inv='';RK2=0;MM=0;mmStop();upElo();$('#game').hidden=true;$('#menu').hidden=false;$('#mod').hidden=true;renderThemes()};
 function upElo(){$('#elo').textContent=lg(P.elo)+' · '+P.elo}upElo();
 // ---- Profil (compte en ligne Supabase : voir la section Supabase plus bas) ----
 const DEF={name:'Joueur',av:0,n:3,df:'hard',sp:1400,bk:0,so:true,an:true,ah:false,pe:false,pr:false,games:0,wins:0,hist:[],elo:1000};
