@@ -2,6 +2,16 @@
 <html lang="fr"><head><meta charset="utf-8"><title>7CARDS — Le Jeu du 7</title>
 <meta name="claude:search" content="7CARDS est un jeu de cartes Le Jeu du 7 (Sevens) avec pioche, élimination au bout de 3 passes, classement Elo contre des IA adaptées et comptes locaux, jouable contre 1 à 7 IA, avec cinq niveaux de difficulté dont une IA Master à simulations Monte-Carlo. Interface sombre façon chess.com, coach qui analyse chaque coup, parties en pair à pair, cartes françaises, statistiques locales, tutoriel et mode entraînement.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="7CARDS — Le Jeu du 7 contre des IA, classement Elo et matchmaking en ligne.">
+<meta name="theme-color" content="#262421">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="7CARDS">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 *{box-sizing:border-box;margin:0}
 :root{--gl:rgba(255,255,255,.07);--bd:rgba(255,255,255,.15);--ac:#e8c872;--fg:#eef3ef;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -314,4 +324,6 @@ function mmRoom(m){const host=m.room_host===sbu.id;
 function startMM(){read();$('#menu').hidden=true;$('#game').hidden=false;newGame();step()}
 $('#mm').onclick=mmStart;
 if(sb){cloudLoad().catch(()=>{});sb.rpc('keepalive_ping').then(()=>{})}   // chaque visite compte aussi comme activite
-</script></body></html>
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body></html>
