@@ -1,13 +1,16 @@
 # 7CARDS en ligne (Supabase)
 
-Contenu : `index.html` (le jeu), `supabase/schema.sql` (base + matchmaking), `.github/workflows/keep-supabase-awake.yml` (anti-pause).
+Contenu : `index.html` (le jeu), `supabase/schema.sql` + `supabase/migrations/` (base + matchmaking), `manifest.webmanifest` + `icons/` + `sw.js` (icône d'application / PWA), `.github/workflows/keep-supabase-awake.yml` (anti-pause).
+
+**Comptes 100 % en ligne** : aucun compte stocké sur l'appareil. Connexion par email/mot de passe ou avec Google, via Supabase Auth ; le profil (pseudo, avatar, réglages, Elo, statistiques, historique) est hébergé dans la table `profiles` et se retrouve sur n'importe quel appareil après connexion. Le mode invité reste disponible pour jouer sans compte.
 
 ## 1. Supabase (gratuit)
 1. Crée un projet sur supabase.com.
 2. SQL Editor → colle `supabase/schema.sql` → Run.
-3. Authentication → Providers → Email : pour tester, désactive « Confirm email ».
-4. Project Settings → API : copie l'URL et la clé anon / publishable.
-5. Ouvre `index.html`, cherche `SB_URL` (tout en bas) et colle les deux valeurs. Cette clé est publique par conception ; la sécurité vient des règles RLS du SQL.
+3. Authentication : la configuration en ligne (URL du site, redirections autorisées, confirmation email désactivée) est dans `supabase/config.jsonc` ; applique-la avec `supabase config push`.
+4. Connexion Google (optionnel) : crée un client OAuth « Application Web » dans Google Cloud Console, avec l'URI de redirection `https://TON-PROJET.supabase.co/auth/v1/callback`, puis colle le Client ID et le Client Secret dans Supabase → Authentication → Providers → Google et active le fournisseur.
+5. Project Settings → API : copie l'URL et la clé anon / publishable.
+6. Ouvre `index.html`, cherche `SB_URL` (tout en bas) et colle les deux valeurs. Cette clé est publique par conception ; la sécurité vient des règles RLS du SQL.
 
 ## 2. Héberger le site (gratuit)
 Les pages statiques sont gratuites partout. Le plus simple : **GitHub Pages**, comme le dépôt sert déjà pour l'anti-pause.

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><title>7CARDS — Le Jeu du 7</title>
-<meta name="claude:search" content="7CARDS est un jeu de cartes Le Jeu du 7 (Sevens) avec pioche, élimination au bout de 3 passes, classement Elo contre des IA adaptées et comptes locaux, jouable contre 1 à 7 IA, avec cinq niveaux de difficulté dont une IA Master à simulations Monte-Carlo. Interface sombre façon chess.com, coach qui analyse chaque coup, parties en pair à pair, cartes françaises, statistiques locales, tutoriel et mode entraînement.">
+<meta name="claude:search" content="7CARDS est un jeu de cartes Le Jeu du 7 (Sevens) avec pioche, élimination au bout de 3 passes, classement Elo contre des IA adaptées et comptes en ligne synchronisés (email ou Google), jouable contre 1 à 7 IA, avec cinq niveaux de difficulté dont une IA Master à simulations Monte-Carlo. Interface sombre façon chess.com, coach qui analyse chaque coup, parties en pair à pair, cartes françaises, statistiques en ligne synchronisées, tutoriel et mode entraînement.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="7CARDS — Le Jeu du 7 contre des IA, classement Elo et matchmaking en ligne.">
 <meta name="theme-color" content="#262421">
@@ -139,7 +139,7 @@ function pick(p){const h=G.hands[p],ms=h.filter(c=>can(G.b,c)),d=G.pl[p].df;
 // ---- Profil / stats ----
 let P={name:'Joueur',av:0,n:3,df:'hard',sp:700,bk:0,so:true,an:true,ah:false,pe:false,pr:false,games:0,wins:0,hist:[]};
 try{Object.assign(P,JSON.parse(localStorage.getItem('7cards')||'{}'))}catch(e){}
-const save=()=>{try{if(window.cloudSave&&cloudSave())return;if(window.accSave&&accSave())return;localStorage.setItem('7cards',JSON.stringify(P))}catch(e){}};
+const save=()=>{try{if(window.cloudSave&&cloudSave())return;localStorage.setItem('7cards',JSON.stringify(P))}catch(e){}};
 let AC;const beep=(f,d=.09,t='sine')=>{if(!P.so)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}};
 // ---- Menu ----
 for(let i=1;i<8;i++)$('#n').add(new Option(i+(i>1?' IA':' IA'),i));
@@ -152,8 +152,7 @@ function read(){Object.assign(P,{name:$('#nm').value.trim()||'Joueur',n:+$('#n')
 fill();
 function modal(h){const m=$('#mod');m.innerHTML=`<div class="box glass">${h}<button class="p" id="mx">Fermer</button></div>`;m.hidden=false;$('#mx').onclick=()=>m.hidden=true}
 $('#tu').onclick=()=>modal(`<h2>Comment jouer</h2><ul><li>Les quatre 7 sont déjà au centre. Chacun reçoit 6 cartes (5 à partir de 7 joueurs) ; le reste forme la pioche.</li><li>Tu poses une carte qui prolonge une suite : 6, 5, 4… vers l’As, ou 8, 9, 10… vers le Roi, dans la même couleur.</li><li>Si tu peux jouer, tu dois jouer. Sinon tu pioches jusqu’à pouvoir jouer. Pioche vide et aucun coup : tu passes, et à la 3e passe tu es éliminé. Tes cartes sont alors posées d’office sur la table, trous compris, et la suite les absorbe quand elle les rejoint.</li><li>Le premier qui n’a plus de cartes gagne.</li><li>Partie classée : 3 IA de ton niveau (Elo) ; tes points montent ou descendent selon ton classement final.</li><li>Bonus : poser une carte d’extrémité (As ou Roi), qui ferme une suite, te fait rejouer tout de suite. Chrono optionnel de 20 s par tour : à zéro, le meilleur coup est joué pour toi.</li><li>Options : As haut (l’As vient après le Roi) et pénalité de passe (+1 point par passe, au classement final).</li><li>Les cartes dorées sont jouables. En mode entraînement, un halo bleu te souffle le meilleur coup.</li></ul>`);
-$('#st').onclick=()=>modal(`<h2>Statistiques</h2><p>${P.games} parties · ${P.wins} victoires · ${P.games?Math.round(P.wins/P.games*100):0} % de réussite</p><table>${P.hist.map(h=>`<td>${h.d}</td><td>${h.w?'🏆 Victoire':'Place '+h.r+'/'+h.n}</td><td>${h.df}</td></tr>`.replace(/^/,'<tr>')).join('')||'<tr><td>Aucune partie encore.</td></tr>'}</table>`);
-$('#mp').onclick=()=>modal(`<h2>Multijoueur privé</h2><p>Pas encore branché : un vrai multijoueur demande un serveur temps réel, que je ne peux pas inventer ici. Pour l’activer :</p><ul><li>Créer un projet Supabase (Realtime + Postgres).</li><li>Tables rooms / players / game_state, état de partie géré côté serveur (Edge Function) avec cartes cachées par joueur.</li><li>Codes de salon à 6 caractères + lien d’invitation, reconnexion via l’ID joueur.</li><li>Réutiliser le moteur de règles et l’IA de cette page pour remplir les sièges vides.</li></ul>`);
+$('#st').onclick=()=>modal(`<h2>${sbu?'Statistiques en ligne':'Statistiques (invité)'}</h2><p>${P.games} parties · ${P.wins} victoires · ${P.games?Math.round(P.wins/P.games*100):0} % de réussite</p><table>${P.hist.map(h=>`<td>${h.d}</td><td>${h.w?'🏆 Victoire':'Place '+h.r+'/'+h.n}</td><td>${h.df}</td></tr>`.replace(/^/,'<tr>')).join('')||'<tr><td>Aucune partie encore.</td></tr>'}</table>`);
 $('#go').onclick=()=>{read();newGame();$('#menu').hidden=true;$('#game').hidden=false;step()};
 $('#quit').onclick=()=>{G.over=true;$('#game').hidden=true;$('#menu').hidden=false};
 // ---- Partie ----
@@ -264,21 +263,10 @@ async function join(){try{const pc=new RTCPeerConnection(ICE);
 $('#mp').onclick=()=>{modal(`<h2>Jouer en ligne</h2><p>Connexion directe entre navigateurs (WebRTC), sans serveur : vous vous échangez deux codes par message. L’hôte fait tourner la partie et chacun ne voit que ses propres cartes.</p><button class="p" id="mk">Créer un salon</button><button id="jn">Rejoindre un salon</button>`);$('#mk').onclick=()=>{read();lobby()};$('#jn').onclick=joinUI};
 $('#quit').onclick=()=>{if(G)G.over=true;peers.forEach(p=>{try{p.pc.close()}catch(e){}});peers=[];if(up){try{up.close()}catch(e){}up=null}inv='';RK2=0;MM=0;mmStop();upElo();$('#game').hidden=true;$('#menu').hidden=false;$('#mod').hidden=true};
 function upElo(){$('#elo').textContent=lg(P.elo)+' · '+P.elo}upElo();
-// ---- Comptes locaux (stockés sur cet appareil : pas de synchro, pas de vraie sécurité serveur) ----
+// ---- Profil (compte en ligne Supabase : voir la section Supabase plus bas) ----
 const DEF={name:'Joueur',av:0,n:3,df:'hard',sp:700,bk:0,so:true,an:true,ah:false,pe:false,pr:false,games:0,wins:0,hist:[],elo:1000};
-let A={cur:null,u:{}};try{A=JSON.parse(localStorage.getItem('7cards_acc'))||A}catch(e){}
-const pa=()=>{try{localStorage.setItem('7cards_acc',JSON.stringify(A))}catch(e){}};
-function accSave(){if(!A.cur||!A.u[A.cur])return false;A.u[A.cur].d=JSON.parse(JSON.stringify(P));pa();return true}
-const hh=async(s,p)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s+p)))].map(x=>x.toString(16).padStart(2,'0')).join('');
-function setP(d){Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,DEF,d);fill();$('#ch').checked=P.ch!==false;upElo();accUI()}
-function accUI(){const u=A.cur&&A.u[A.cur];$('#nm').disabled=!!u;$('#acc').innerHTML=u?`<span>👤 <b>${u.n}</b></span><button id="lo">Déconnexion</button>`:`<span>👤 Invité</span><button class="p" id="li">Connexion / Inscription</button>`;if(u)$('#lo').onclick=logout;else $('#li').onclick=authUI}
-function logout(){accSave();A.cur=null;pa();let g={};try{g=JSON.parse(localStorage.getItem('7cards')||'{}')}catch(e){}setP(g)}
-function authUI(){modal(`<h2>Connexion</h2><p>Compte local : ton profil, ton Elo et tes stats sont gardés sur cet appareil (pas de synchro entre appareils).</p><input type="text" id="au" placeholder="Pseudo (3-14 lettres ou chiffres)" maxlength="14" autocomplete="username"><input type="password" id="ap" placeholder="Mot de passe (4 caractères min.)" autocomplete="current-password"><div id="ae" style="color:#e0533b"></div><button class="p" id="al">Se connecter</button><button id="ar">Créer un compte</button>`);
- const err=t=>$('#ae').textContent=t,key=()=>$('#au').value.trim().toLowerCase();
- $('#al').onclick=async()=>{const k=key(),u=A.u[k];if(!u||u.h!==await hh(u.s,$('#ap').value))return err('Pseudo ou mot de passe incorrect.');accSave();A.cur=k;pa();setP({...u.d,name:u.n});$('#mod').hidden=true};
- $('#ar').onclick=async()=>{const n=$('#au').value.trim(),k=key();if(!/^[A-Za-z0-9À-ÿ _-]{3,14}$/.test(n))return err('Pseudo : 3 à 14 caractères (lettres, chiffres, espace, - ou _).');if($('#ap').value.length<4)return err('Mot de passe trop court.');if(A.u[k])return err('Ce pseudo existe déjà.');
-  const s=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');const d=A.cur?{name:n}:{...P,name:n};accSave();A.u[k]={n,s,h:await hh(s,$('#ap').value),d};A.cur=k;pa();setP(d);$('#mod').hidden=true}}
-if(A.cur&&A.u[A.cur])setP({...A.u[A.cur].d,name:A.u[A.cur].n});else accUI();
+try{localStorage.removeItem('7cards_acc')}catch(e){}   // nettoyage des anciens comptes, tout est en ligne maintenant
+function setP(d){Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,DEF,d);fill();$('#ch').checked=P.ch!==false;upElo();if(typeof accUI==='function')accUI()}
 const gm=k=>{RK2=k;read();$('#menu').hidden=true;$('#game').hidden=false;newGame();step()};
 $('#go').onclick=()=>gm(0);$('#rk').onclick=()=>gm(1);
 $('#ch').checked=P.ch!==false;$('#ch').onchange=()=>{P.ch=$('#ch').checked;save()};
@@ -288,16 +276,33 @@ setInterval(()=>{const t=$('#tm');if(!t||!V||!V.dl||V.over)return;const r=Math.m
 const SB_URL='https://supokgbqebawifjupkye.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN1cG9rZ2JxZWJhd2lmanVwa3llIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3ODgyNzEsImV4cCI6MjExMzM2NDI3MX0.wo4FhCaTjapBvl17TGOLxlRb49NdbL_ZPJGZScAnFCc';   // <- a remplir (Supabase > Project Settings > API). La cle anon/publishable est publique par conception.
 let sb=null,sbu=null,MM=0,mmCh=null,mmTimer=null;
 try{if(SB_URL&&SB_KEY&&window.supabase)sb=supabase.createClient(SB_URL,SB_KEY)}catch(e){}
-async function cloudLoad(){if(!sb)return;const{data}=await sb.auth.getSession();sbu=data.session?data.session.user:null;if(sbu){const r=await sb.from('profiles').select('name,elo,games,wins').eq('id',sbu.id).single();if(r.data){Object.assign(P,r.data);$('#nm').value=P.name;upElo()}}}
-function cloudSave(){if(!sb||!sbu)return false;clearTimeout(cloudSave.t);cloudSave.t=setTimeout(()=>sb.from('profiles').update({elo:P.elo,games:P.games,wins:P.wins}).eq('id',sbu.id).then(()=>{}),500);return true}
-function cloudAuth(){modal(`<h2>Compte en ligne</h2><input type="text" id="cn" placeholder="Pseudo (inscription)" maxlength="14"><input type="text" id="ce" placeholder="Email" autocomplete="email"><input type="password" id="cp" placeholder="Mot de passe (6 caracteres min.)" autocomplete="current-password"><div id="cm" style="color:#e0533b"></div><button class="p" id="ci">Se connecter</button><button id="cr">Créer un compte</button>`);
- const msg=t=>$('#cm').textContent=t,em=()=>$('#ce').value.trim();
- $('#ci').onclick=async()=>{const r=await sb.auth.signInWithPassword({email:em(),password:$('#cp').value});if(r.error)return msg(r.error.message);await cloudLoad();$('#mod').hidden=true;mmStart()};
- $('#cr').onclick=async()=>{const n=$('#cn').value.trim();if(!/^[A-Za-z0-9À-ÿ _-]{3,14}$/.test(n))return msg('Pseudo : 3 à 14 caractères (lettres, chiffres, espace, - ou _).');const r=await sb.auth.signUp({email:em(),password:$('#cp').value,options:{data:{name:n}}});if(r.error)return msg(r.error.message);if(!r.data.session)return msg('Compte créé : confirme ton email, puis connecte-toi.');await cloudLoad();$('#mod').hidden=true;mmStart()}}
+function accUI(){const el=$('#acc');if(sbu){el.innerHTML=`<span>👤 <b>${P.name}</b> <small style="opacity:.7">en ligne</small></span><button id="lo">Déconnexion</button>`;$('#lo').onclick=async()=>{cloudSave(true);await sb.auth.signOut();sbu=null;accUI()}}
+ else{el.innerHTML=`<span>👤 Invité <small style="opacity:.7">connecte-toi pour retrouver ton profil partout</small></span><button class="p" id="li">Connexion / Inscription</button>`;$('#li').onclick=()=>cloudAuth(false)}}
+async function cloudLoad(){if(!sb)return;const{data}=await sb.auth.getSession();sbu=data.session?data.session.user:null;if(!sbu){accUI();return}
+ let r=await sb.from('profiles').select('name,elo,games,wins,data').eq('id',sbu.id).maybeSingle();
+ if(!r.data){const meta=sbu.user_metadata||{};const nm=(meta.name||meta.full_name||'Joueur').slice(0,14);
+  await sb.from('profiles').insert({id:sbu.id,name:nm,data:P});
+  r=await sb.from('profiles').select('name,elo,games,wins,data').eq('id',sbu.id).maybeSingle()}
+ if(r.data){const d=r.data;if(d.data&&Object.keys(d.data).length)Object.assign(P,d.data);
+  Object.assign(P,{name:d.name,elo:d.elo,games:d.games,wins:d.wins});
+  if(!d.data||!Object.keys(d.data).length)cloudSave(true);
+  fill();$('#ch').checked=P.ch!==false;upElo()}
+ accUI()}
+function cloudSave(now){if(!sb||!sbu)return false;const push=()=>sb.from('profiles').update({name:P.name,elo:P.elo,games:P.games,wins:P.wins,data:P}).eq('id',sbu.id).then(()=>{});
+ if(now){push()}else{clearTimeout(cloudSave.t);cloudSave.t=setTimeout(push,500)}return true}
+const authErr=m=>/invalid login credentials/i.test(m)?'Email ou mot de passe incorrect.':/already registered|already exists/i.test(m)?'Un compte existe déjà avec cet email : connecte-toi.':/password/i.test(m)&&/least|short/i.test(m)?'Mot de passe trop court (6 caractères min.).':/valid email/i.test(m)?'Adresse email invalide.':/email not confirmed/i.test(m)?'Email pas encore confirmé : clique le lien reçu par email.':m;
+function cloudAuth(afterMM){modal(`<h2>Compte en ligne</h2><p>Ton profil, ton Elo et tes statistiques sont hébergés en ligne : connecte-toi depuis n’importe quel appareil pour les retrouver.</p><button class="p" id="cg" style="background:#fff;color:#1f1f1f;border:1px solid #dadce0"><b style="color:#4285f4">G</b> Continuer avec Google</button><p style="text-align:center;opacity:.6">— ou avec ton email —</p><input type="text" id="cn" placeholder="Pseudo (inscription)" maxlength="14"><input type="text" id="ce" placeholder="Email" autocomplete="email"><input type="password" id="cp" placeholder="Mot de passe (6 caractères min.)" autocomplete="current-password"><div id="cm" style="color:#e0533b"></div><button class="p" id="ci">Se connecter</button><button id="cr">Créer un compte</button>`);
+ const msg=t=>$('#cm').textContent=t,em=()=>$('#ce').value.trim(),done=async()=>{await cloudLoad();$('#mod').hidden=true;if(afterMM)mmStart()};
+ $('#cg').onclick=async()=>{msg('Redirection vers Google…');const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(r.error)msg(authErr(r.error.message))};
+ $('#ci').onclick=async()=>{const r=await sb.auth.signInWithPassword({email:em(),password:$('#cp').value});if(r.error)return msg(authErr(r.error.message));done()};
+ $('#cr').onclick=async()=>{const n=$('#cn').value.trim();if(!/^[A-Za-z0-9À-ÿ _-]{3,14}$/.test(n))return msg('Pseudo : 3 à 14 caractères (lettres, chiffres, espace, - ou _).');if($('#cp').value.length<6)return msg('Mot de passe trop court (6 caractères min.).');
+  const r=await sb.auth.signUp({email:em(),password:$('#cp').value,options:{data:{name:n},emailRedirectTo:location.origin+location.pathname}});if(r.error)return msg(authErr(r.error.message));
+  if(!r.data.session)return msg('Compte créé : confirme ton email, puis connecte-toi.');done()}}
+if(sb)sb.auth.onAuthStateChange((ev,session)=>{const was=!!sbu;sbu=session?session.user:null;if(sbu&&!was)cloudLoad().catch(()=>{});else if(!sbu)accUI()});
 // ---- Matchmaking : file d'attente en base (fonction find_match), puis connexion directe WebRTC signalee via Supabase Realtime ----
 async function mmStart(){
- if(!sb)return modal('<h2>Matchmaking</h2><p>Serveur non configuré : renseigne SB_URL et SB_KEY à la fin du fichier index.html (voir README).</p>');
- if(!sbu)return cloudAuth();
+ if(!sb)return modal('<h2>Matchmaking</h2><p>Serveur en ligne injoignable pour le moment, réessaie dans un instant.</p>');
+ if(!sbu)return cloudAuth(true);
  const t0=Date.now();let busy=0;MM=1;RK2=1;
  modal(`<h2>⚡ Recherche d’un adversaire…</h2><p>${lg(P.elo)} · ${P.elo}. Sans humain au bout de 25 s, tu pourras jouer contre des IA classées.</p><div id="mq"></div>`);
  $('#mx').onclick=()=>{mmStop();sb.rpc('leave_queue');MM=0;RK2=0;$('#mod').hidden=true};
@@ -323,7 +328,7 @@ function mmRoom(m){const host=m.room_host===sbu.id;
  if(host)mmCh.subscribe()}
 function startMM(){read();$('#menu').hidden=true;$('#game').hidden=false;newGame();step()}
 $('#mm').onclick=mmStart;
-if(sb){cloudLoad().catch(()=>{});sb.rpc('keepalive_ping').then(()=>{})}   // chaque visite compte aussi comme activite
+accUI();if(sb){cloudLoad().catch(()=>{});sb.rpc('keepalive_ping').then(()=>{})}   // chaque visite compte aussi comme activite
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body></html>

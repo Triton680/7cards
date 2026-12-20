@@ -7,18 +7,25 @@ create table if not exists public.profiles (
   elo int not null default 1000,
   games int not null default 0,
   wins int not null default 0,
+  data jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
 );
 alter table public.profiles enable row level security;
 create policy "profils lisibles par tous" on public.profiles for select using (true);
 create policy "chacun modifie son profil" on public.profiles for update using (auth.uid() = id) with check (auth.uid() = id);
+create policy "chacun crée son profil" on public.profiles for insert with check (auth.uid() = id);
 
 -- Crée le profil automatiquement à l'inscription (le pseudo vient du formulaire)
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   insert into public.profiles(id, name)
-  values (new.id, coalesce(left(new.raw_user_meta_data->>'name', 14), 'Joueur'));
+  values (new.id, coalesce(
+    left(new.raw_user_meta_data->>'name', 14),
+    left(new.raw_user_meta_data->>'full_name', 14),
+    left(split_part(new.email, '@', 1), 14),
+    'Joueur'))
+  on conflict (id) do nothing;
   return new;
 end $$;
 drop trigger if exists on_auth_user_created on auth.users;
