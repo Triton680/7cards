@@ -429,7 +429,7 @@ textarea{
     <div class="g2">
       <label>Adversaires IA<select id="n"></select></label>
       <label>Difficulté<select id="df"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option><option value="expert">Expert</option><option value="master">Master</option></select></label>
-      <label>Vitesse<select id="sp"><option value="1200">Posée</option><option value="700">Normale</option><option value="300">Rapide</option></select></label>
+      <label>Vitesse des bots<select id="sp"><option value="2400">Posée (~2,4 s)</option><option value="1400">Normale (~1,4 s)</option><option value="600">Rapide (~0,6 s)</option></select></label>
       <label>Dos des cartes<select id="bk"><option value="0">Rubis</option><option value="1">Saphir</option><option value="2">Or noir</option></select></label>
     </div>
     <div class="ck">
@@ -498,7 +498,7 @@ function pick(p){const h=G.hands[p],ms=h.filter(c=>can(G.b,c)),d=G.pl[p].df;
  for(const c of ms){const s=sc(c,h,G.b,no,l)+Math.random()*(d==='easy'?3:d==='normal'?1.2:.1);if(s>bs){bs=s;bc=c}}
  return bc}
 // ---- Profil / stats ----
-let P={name:'Joueur',av:0,n:3,df:'hard',sp:700,bk:0,so:true,an:true,ah:false,pe:false,pr:false,games:0,wins:0,hist:[]};
+let P={name:'Joueur',av:0,n:3,df:'hard',sp:1400,bk:0,so:true,an:true,ah:false,pe:false,pr:false,games:0,wins:0,hist:[]};
 try{Object.assign(P,JSON.parse(localStorage.getItem('7cards')||'{}'))}catch(e){}
 const save=()=>{try{if(window.cloudSave&&cloudSave())return;localStorage.setItem('7cards',JSON.stringify(P))}catch(e){}};
 let AC;const beep=(f,d=.09,t='sine')=>{if(!P.so)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}};
@@ -507,10 +507,11 @@ for(let i=1;i<8;i++)$('#n').add(new Option(i+(i>1?' IA':' IA'),i));
 $('#avs').innerHTML=AV.map((a,i)=>`<button data-i="${i}">${a}</button>`).join('');
 const avSel=()=>document.querySelectorAll('#avs button').forEach(b=>b.classList.toggle('on',+b.dataset.i===P.av));
 $('#avs').onclick=e=>{const b=e.target.closest('button');if(b){P.av=+b.dataset.i;avSel()}};
-function fill(){$('#nm').value=P.name;$('#n').value=P.n;$('#df').value=P.df;$('#sp').value=P.sp;$('#bk').value=P.bk;$('#so').checked=P.so;$('#an').checked=P.an;$('#ah').checked=P.ah;$('#pe').checked=P.pe;$('#pr').checked=P.pr;avSel()}
+const botDelay=()=>Math.round((+P.sp||1400)*(.85+Math.random()*.4));
+function fill(){P.sp={300:600,700:1400,1200:2400}[P.sp]||P.sp;if(![600,1400,2400].includes(+P.sp))P.sp=1400;$('#nm').value=P.name;$('#n').value=P.n;$('#df').value=P.df;$('#sp').value=P.sp;$('#bk').value=P.bk;$('#so').checked=P.so;$('#an').checked=P.an;$('#ah').checked=P.ah;$('#pe').checked=P.pe;$('#pr').checked=P.pr;avSel()}
 function read(){Object.assign(P,{name:$('#nm').value.trim()||'Joueur',n:+$('#n').value,df:$('#df').value,sp:+$('#sp').value,bk:+$('#bk').value,so:$('#so').checked,an:$('#an').checked,ah:$('#ah').checked,pe:$('#pe').checked,pr:$('#pr').checked});
  R.aceHigh=P.ah;R.pen=P.pe;document.body.classList.toggle('noanim',!P.an);save()}
-fill();
+fill();$('#sp').onchange=()=>{P.sp=+$('#sp').value;save()};
 function modal(h){const m=$('#mod');m.innerHTML=`<div class="box glass">${h}<button class="p" id="mx">Fermer</button></div>`;m.hidden=false;$('#mx').onclick=()=>m.hidden=true}
 $('#tu').onclick=()=>modal(`<h2>Comment jouer</h2><ul><li>Les quatre 7 sont déjà au centre. Chacun reçoit 6 cartes (5 à partir de 7 joueurs) ; le reste forme la pioche.</li><li>Tu poses une carte qui prolonge une suite : 6, 5, 4… vers l’As, ou 8, 9, 10… vers le Roi, dans la même couleur.</li><li>Si tu peux jouer, tu dois jouer. Sinon tu pioches jusqu’à pouvoir jouer. Pioche vide et aucun coup : tu passes, et à la 3e passe tu es éliminé. Tes cartes sont alors posées d’office sur la table, trous compris, et la suite les absorbe quand elle les rejoint.</li><li>Le premier qui n’a plus de cartes gagne.</li><li>Partie classée : 3 IA de ton niveau (Elo) ; tes points montent ou descendent selon ton classement final.</li><li>Bonus : poser une carte d’extrémité (As ou Roi), qui ferme une suite, te fait rejouer tout de suite. Chrono optionnel de 20 s par tour : à zéro, le meilleur coup est joué pour toi.</li><li>Options : As haut (l’As vient après le Roi) et pénalité de passe (+1 point par passe, au classement final).</li><li>Les cartes dorées sont jouables. En mode entraînement, un halo bleu te souffle le meilleur coup.</li></ul>`);
 $('#st').onclick=()=>modal(`<h2>${sbu?'Statistiques en ligne':'Statistiques (invité)'}</h2><p>${P.games} parties · ${P.wins} victoires · ${P.games?Math.round(P.wins/P.games*100):0} % de réussite</p><table>${P.hist.map(h=>`<td>${h.d}</td><td>${h.w?'🏆 Victoire':'Place '+h.r+'/'+h.n}</td><td>${h.df}</td></tr>`.replace(/^/,'<tr>')).join('')||'<tr><td>Aucune partie encore.</td></tr>'}</table>`);
@@ -585,9 +586,9 @@ function draw(){const v=V,me=v.me,my=v.turn===me&&!v.over,cc=v.cc||{};
  const hn=my&&me===0&&P.pr&&v.ok?best(0):null;
  $('#hand').innerHTML=v.hand.map((c,i)=>`${cim(c,(my&&can(v.b,c)?'ok ':'')+(c===hn?'hint':''),`data-i="${i}"`)}`).join('')}
 $('#hand').onclick=e=>{const el=e.target.closest('.c.ok');if(!el||!V||V.over||V.turn!==V.me)return;const c=V.hand[+el.dataset.i];if(up)send(up,{t:'p',c:id(c)});else if(G.turn===0)play(0,c)};
-function step(){if(!G||G.over)return;clearTimeout(G.tm);G.dl=0;while(G.out.includes(G.turn))G.turn=(G.turn+1)%G.hands.length;const p=G.turn,hh=G.hands[p];let k=0;while(G.pile.length&&!hh.some(c=>can(G.b,c))){hh.push(G.pile.pop());k++}if(k){G.last={[p]:'pioche ×'+k};beep(330,.06)}
- if(hum(p)){if(!G.hands[p].some(c=>can(G.b,c))){push();setTimeout(()=>pass(p),900)}else{if(P.pr)tip(p);if(P.ch!==false){G.dl=Date.now()+20000;G.tm=setTimeout(()=>{if(!G||G.over||G.turn!==p)return;const c=best(p);c&&play(p,c)},20000)}push()}}
- else{push();setTimeout(()=>{if(!G||G.over)return;const c=pick(p);c?play(p,c):pass(p)},+P.sp)}}
+function step(){if(!G||G.over)return;clearTimeout(G.tm);clearTimeout(G.aiTm);G.dl=0;while(G.out.includes(G.turn))G.turn=(G.turn+1)%G.hands.length;const p=G.turn,hh=G.hands[p];let k=0;while(G.pile.length&&!hh.some(c=>can(G.b,c))){hh.push(G.pile.pop());k++}if(k){G.last={[p]:'pioche ×'+k};beep(330,.06)}
+ if(hum(p)){if(!G.hands[p].some(c=>can(G.b,c))){push();G.aiTm=setTimeout(()=>pass(p),Math.max(800,botDelay()*.7))}else{if(P.pr)tip(p);if(P.ch!==false){G.dl=Date.now()+20000;G.tm=setTimeout(()=>{if(!G||G.over||G.turn!==p)return;const c=best(p);c&&play(p,c)},20000)}push()}}
+ else{push();G.aiTm=setTimeout(()=>{if(!G||G.over||G.turn!==p)return;const c=pick(p);c?play(p,c):pass(p)},botDelay())}}
 function play(p,c){const h=G.hands[p];if(P.pr&&hum(p))rev(p,c);h.splice(h.indexOf(c),1);place(G.b,c);absorb();G.newc=id(c);G.last={};beep(520+c.r*20,.09,'triangle');if(!h.length)return end(p);{const v=val(c),nx=v<7?v-1:v+1;if(v<7?nx<mn():nx>mx()){G.last={[p]:'🔥 rejoue'};beep(880,.12,'triangle');return step()}}next()}
 // Cartes posées d'office par un joueur éliminé : elles restent sur leur case, trous compris, et la suite les absorbe en les rejoignant
 function absorb(){G.b.forEach(x=>{const f=x.f||(x.f=[]);let m=1;while(m){m=0;const a=f.indexOf(x.lo-1),z=f.indexOf(x.hi+1);if(a>=0){x.lo--;f.splice(a,1);m=1}if(z>=0){x.hi++;f.splice(z,1);m=1}}})}
@@ -625,7 +626,7 @@ $('#mp').onclick=()=>{modal(`<h2>Jouer en ligne</h2><p>Connexion directe entre n
 $('#quit').onclick=()=>{if(G)G.over=true;peers.forEach(p=>{try{p.pc.close()}catch(e){}});peers=[];if(up){try{up.close()}catch(e){}up=null}inv='';RK2=0;MM=0;mmStop();upElo();$('#game').hidden=true;$('#menu').hidden=false;$('#mod').hidden=true};
 function upElo(){$('#elo').textContent=lg(P.elo)+' · '+P.elo}upElo();
 // ---- Profil (compte en ligne Supabase : voir la section Supabase plus bas) ----
-const DEF={name:'Joueur',av:0,n:3,df:'hard',sp:700,bk:0,so:true,an:true,ah:false,pe:false,pr:false,games:0,wins:0,hist:[],elo:1000};
+const DEF={name:'Joueur',av:0,n:3,df:'hard',sp:1400,bk:0,so:true,an:true,ah:false,pe:false,pr:false,games:0,wins:0,hist:[],elo:1000};
 try{localStorage.removeItem('7cards_acc')}catch(e){}   // nettoyage des anciens comptes, tout est en ligne maintenant
 function setP(d){Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,DEF,d);fill();$('#ch').checked=P.ch!==false;upElo();if(typeof accUI==='function')accUI()}
 const gm=k=>{RK2=k;read();$('#menu').hidden=true;$('#game').hidden=false;newGame();step()};
