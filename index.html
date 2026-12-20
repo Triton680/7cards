@@ -689,7 +689,8 @@ function mmRoom(m){const host=m.room_host===sbu.id;
  if(host)mmCh.subscribe()}
 function startMM(){read();$('#menu').hidden=true;$('#game').hidden=false;newGame();step()}
 $('#mm').onclick=mmStart;
-accUI();if(sb){cloudLoad().catch(()=>{});sb.rpc('keepalive_ping').then(()=>{})}   // chaque visite compte aussi comme activite
+accUI();if(sb){cloudLoad().catch(()=>{});sb.rpc('keepalive_ping').then(()=>{})}
+(()=>{const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),e=q.get('error_description')||h.get('error_description')||q.get('error')||h.get('error');if(e){history.replaceState(null,'',location.pathname);modal('<h2>Connexion impossible</h2><p>La connexion a échoué : '+String(e).replace(/[<>&]/g,'')+'</p><p>Réessaie, ou connecte-toi avec ton email en attendant.</p>')}})()   // chaque visite compte aussi comme activite
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body></html>
