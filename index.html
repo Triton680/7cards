@@ -209,12 +209,9 @@ select:focus,input[type=text]:focus,input[type=password]:focus{border-color:var(
 #themeMsg{min-height:1.3em;margin-top:8px;color:var(--gold);font-size:.88rem;font-weight:700}
 
 
-/* ---------- Onglets Jouer / Options ---------- */
-.tabs{display:flex;gap:6px;max-width:1120px;margin:0 auto 16px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:5px}
-.tabs button{flex:1;background:transparent;border:0;border-bottom:0;color:var(--muted);padding:.65em 1em;border-radius:9px}
-.tabs button:hover{background:rgba(255,255,255,.07);color:#fff}
-.tabs button.on{background:var(--panel3);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+/* ---------- Vue Options (menu de gauche uniquement) ---------- */
 #menu{grid-template-columns:1fr;max-width:820px}
+.navbtn.on{background:rgba(255,255,255,.09);color:#fff;box-shadow:inset 3px 0 0 var(--green)}
 #options{max-width:1120px;margin:0 auto}
 #options .settings{padding:26px}
 .optcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
@@ -420,8 +417,8 @@ textarea{
     <span><span class="word">7<span>CARDS</span></span><small>Le Jeu du 7</small></span>
   </a>
   <nav class="nav" aria-label="Navigation principale">
-    <button type="button" class="navbtn play" onclick="if(!document.getElementById('game').hidden)document.getElementById('quit').click();showView('home')"><span class="ic">▶</span>Jouer</button>
-    <button type="button" class="navbtn" onclick="if(!document.getElementById('game').hidden)document.getElementById('quit').click();showView('options')"><span class="ic">⚙️</span>Options</button>
+    <button type="button" id="navHome" class="navbtn play on" onclick="if(!document.getElementById('game').hidden)document.getElementById('quit').click();showView('home')"><span class="ic">▶</span>Jouer</button>
+    <button type="button" id="navOptions" class="navbtn" onclick="if(!document.getElementById('game').hidden)document.getElementById('quit').click();showView('options')"><span class="ic">⚙️</span>Options</button>
     <button type="button" class="navbtn" onclick="if(!document.getElementById('game').hidden)document.getElementById('quit').click();document.getElementById('rk').click()"><span class="ic">🏆</span>Classé</button>
     <button type="button" class="navbtn" onclick="if(!document.getElementById('game').hidden)document.getElementById('quit').click();document.getElementById('mm').click()"><span class="ic">⚡</span>En ligne</button>
     <button type="button" class="navbtn" onclick="document.getElementById('tu').click()"><span class="ic">🎓</span>Tutoriel</button>
@@ -432,10 +429,6 @@ textarea{
   <p class="legal"><a href="privacy.html">Politique de confidentialité</a></p>
 </aside>
 <div class="mainwrap">
-<div class="tabs" role="tablist" aria-label="Onglets">
-  <button type="button" id="tabHome" class="on" onclick="showView('home')">▶ Jouer</button>
-  <button type="button" id="tabOptions" onclick="showView('options')">⚙️ Options</button>
-</div>
 <main id="menu">
   <section class="hero glass" aria-labelledby="titre-jeu">
     <div class="fan" aria-hidden="true">
@@ -581,7 +574,7 @@ setInterval(()=>{if(!$('#game').hidden&&!(typeof G!=='undefined'&&G&&G.over)){P.
 
 
 function showView(v){$('#menu').hidden=v!=='home';$('#options').hidden=v!=='options';
- $('#tabHome').classList.toggle('on',v==='home');$('#tabOptions').classList.toggle('on',v==='options');
+ $('#navHome').classList.toggle('on',v==='home');$('#navOptions').classList.toggle('on',v==='options');
  if(v==='options')renderThemes();window.scrollTo({top:0,behavior:'smooth'})}
 
 const botDelay=()=>Math.round((+P.sp||1400)*(.85+Math.random()*.4));
