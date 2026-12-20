@@ -447,6 +447,7 @@ textarea{
       <label>Adversaires IA<select id="n"></select></label>
       <label>Difficulté<select id="df"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option><option value="expert">Expert</option><option value="master">Master</option></select></label>
       <label>Vitesse des bots<select id="sp"><option value="2400">Posée (~2,4 s)</option><option value="1400">Normale (~1,4 s)</option><option value="600">Rapide (~0,6 s)</option></select></label>
+      <label>🌐 Langue<select id="lang"><option value="auto">Auto (navigateur)</option><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="zh">中文</option><option value="hi">हिन्दी</option></select></label>
       <label>Dos des cartes<select id="bk"><option value="0">Rubis</option><option value="1">Saphir</option><option value="2">Or noir</option></select></label>
     </div>
     <div class="ck">
@@ -742,6 +743,126 @@ function startMM(){read();$('#menu').hidden=true;$('#game').hidden=false;newGame
 $('#mm').onclick=mmStart;
 accUI();if(sb){cloudLoad().catch(()=>{});sb.rpc('keepalive_ping').then(()=>{})}
 (()=>{const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),e=q.get('error_description')||h.get('error_description')||q.get('error')||h.get('error');if(e){history.replaceState(null,'',location.pathname);modal('<h2>Connexion impossible</h2><p>La connexion a échoué : '+String(e).replace(/[<>&]/g,'')+'</p><p>Réessaie, ou connecte-toi avec ton email en attendant.</p>')}})()   // chaque visite compte aussi comme activite
+</script>
+<script>
+// ---- Langues : fr, en, es, zh, hi (détection navigateur + choix manuel) ----
+const I18N={
+'Le Jeu du 7':['The Game of 7','El Juego del 7','7 的游戏','7 का खेल'],
+'Jouer':['Play','Jugar','开始游戏','खेलें'],
+'Classé':['Ranked','Clasificatoria','排位赛','रैंक्ड'],
+'En ligne':['Online','En línea','在线','ऑनलाइन'],
+'Tutoriel':['Tutorial','Tutorial','教程','ट्यूटोरियल'],
+'Statistiques':['Statistics','Estadísticas','统计','आँकड़े'],
+'Politique de confidentialité':['Privacy policy','Política de privacidad','隐私政策','गोपनीयता नीति'],
+'Le Jeu du 7 · en ligne':['The Game of 7 · online','El Juego del 7 · en línea','7 的游戏 · 在线','7 का खेल · ऑनलाइन'],
+'Le Jeu du 7 — contre des IA qui réfléchissent. Pose tes cartes, ferme les suites, et grimpe au classement Elo.':['The Game of 7 — against AIs that think. Play your cards, close the sequences, and climb the Elo ladder.','El Juego del 7 — contra IA que piensan. Juega tus cartas, cierra las secuencias y sube en el ranking Elo.','7 的游戏——对抗会思考的 AI。打出你的牌，封住牌序，提升 Elo 排名。','7 का खेल — सोचने वाले AI के खिलाफ। अपने पत्ते खेलो, क्रम बंद करो और Elo रैंकिंग में ऊपर चढ़ो।'],
+'Jouer en solo':['Play solo','Jugar en solitario','单人游戏','अकेले खेलें'],
+'Contre les IA, à ton rythme':['Against the AIs, at your pace','Contra las IA, a tu ritmo','对抗 AI，按你的节奏','AI के खिलाफ, अपनी गति से'],
+'Partie classée':['Ranked game','Partida clasificatoria','排位对局','रैंक्ड गेम'],
+'Des IA de ton niveau, des points Elo à gagner':['AIs at your level, Elo points to win','IA de tu nivel, puntos Elo por ganar','与你水平相当的 AI，赢取 Elo 分','आपके स्तर के AI, Elo अंक जीतें'],
+'Matchmaking en ligne':['Online matchmaking','Emparejamiento en línea','在线匹配','ऑनलाइन मैचमेकिंग'],
+'Un vrai adversaire, apparié selon ton Elo':['A real opponent, matched by your Elo','Un rival real, emparejado según tu Elo','真人对手，按 Elo 匹配','असली प्रतिद्वंद्वी, आपके Elo के अनुसार'],
+'🎓 Tutoriel':['🎓 Tutorial','🎓 Tutorial','🎓 教程','🎓 ट्यूटोरियल'],
+'📊 Statistiques':['📊 Statistics','📊 Estadísticas','📊 统计','📊 आँकड़े'],
+'🌐 Jouer en ligne (pair à pair)':['🌐 Play online (peer to peer)','🌐 Jugar en línea (entre pares)','🌐 在线游戏（点对点）','🌐 ऑनलाइन खेलें (पीयर टू पीयर)'],
+'Ton profil & ta partie':['Your profile & your game','Tu perfil y tu partida','你的资料与对局','आपकी प्रोफ़ाइल और खेल'],
+'Connecté, ton profil et tes réglages te suivent sur tous tes appareils.':['Signed in, your profile and settings follow you on every device.','Conectado, tu perfil y tus ajustes te siguen en todos tus dispositivos.','登录后，你的资料和设置会在所有设备上同步。','लॉग इन करने पर आपकी प्रोफ़ाइल और सेटिंग्स हर डिवाइस पर साथ रहती हैं।'],
+'Pseudo':['Nickname','Apodo','昵称','उपनाम'],
+'Adversaires IA':['AI opponents','Rivales IA','AI 对手','AI प्रतिद्वंद्वी'],
+'Difficulté':['Difficulty','Dificultad','难度','कठिनाई'],
+'Vitesse des bots':['Bot speed','Velocidad de los bots','机器人速度','बॉट की गति'],
+'Posée (~2,4 s)':['Relaxed (~2.4 s)','Tranquila (~2,4 s)','悠闲（约2.4秒）','धीमी (~2.4 से)'],
+'Normale (~1,4 s)':['Normal (~1.4 s)','Normal (~1,4 s)','正常（约1.4秒）','सामान्य (~1.4 से)'],
+'Rapide (~0,6 s)':['Fast (~0.6 s)','Rápida (~0,6 s)','快速（约0.6秒）','तेज़ (~0.6 से)'],
+'Dos des cartes':['Card back','Dorso de las cartas','牌背','पत्तों का पिछला भाग'],
+'Rubis':['Ruby','Rubí','红宝石','रूबी'],
+'Saphir':['Sapphire','Zafiro','蓝宝石','नीलम'],
+'Or noir':['Black gold','Oro negro','黑金','काला सोना'],
+'Sons':['Sounds','Sonidos','音效','ध्वनि'],
+'Animations':['Animations','Animaciones','动画','एनिमेशन'],
+'As haut (après le Roi)':['Ace high (after the King)','As alto (tras el Rey)','A 最大（在 K 之后）','इक्का ऊँचा (बादशाह के बाद)'],
+'Pénalité : +1 pt par passe':['Penalty: +1 pt per pass','Penalización: +1 pt por pase','惩罚：每次跳过 +1 分','दंड: हर पास पर +1 अंक'],
+'Chrono 20 s par tour':['20 s timer per turn','Cronómetro 20 s por turno','每回合 20 秒计时','प्रति बारी 20 से टाइमर'],
+'Coach 🎓 (conseils + analyse de chaque coup)':['Coach 🎓 (tips + analysis of every move)','Entrenador 🎓 (consejos + análisis de cada jugada)','教练 🎓（提示 + 每步分析）','कोच 🎓 (सलाह + हर चाल का विश्लेषण)'],
+'🎨 Thème du plateau':['🎨 Board theme','🎨 Tema del tablero','🎨 牌桌主题','🎨 बोर्ड थीम'],
+'← Menu':['← Menu','← Menú','← 菜单','← मेनू'],
+'🌐 Langue':['🌐 Language','🌐 Idioma','🌐 语言','🌐 भाषा'],
+'Auto (navigateur)':['Auto (browser)','Auto (navegador)','自动（浏览器）','ऑटो (ब्राउज़र)'],
+'Invité':['Guest','Invitado','访客','अतिथि'],
+'connecte-toi pour retrouver ton profil partout':['sign in to find your profile everywhere','inicia sesión para encontrar tu perfil en todas partes','登录后可在任何设备找到你的资料','हर जगह अपनी प्रोफ़ाइल पाने के लिए लॉग इन करें'],
+'Connexion / Inscription':['Sign in / Sign up','Iniciar sesión / Registrarse','登录 / 注册','लॉग इन / साइन अप'],
+'en ligne':['online','en línea','在线','ऑनलाइन'],
+'Déconnexion':['Sign out','Cerrar sesión','退出登录','लॉग आउट'],
+'Compte en ligne':['Online account','Cuenta en línea','在线账户','ऑनलाइन खाता'],
+'Continuer avec Google':['Continue with Google','Continuar con Google','使用 Google 继续','Google से जारी रखें'],
+'— ou avec ton email —':['— or with your email —','— o con tu correo —','— 或使用邮箱 —','— या अपने ईमेल से —'],
+'Se connecter':['Sign in','Iniciar sesión','登录','लॉग इन करें'],
+'Créer un compte':['Create an account','Crear una cuenta','创建账户','खाता बनाएँ'],
+'Fermer':['Close','Cerrar','关闭','बंद करें'],
+'À toi de jouer':['Your turn','Tu turno','轮到你了','आपकी बारी'],
+'Partie terminée':['Game over','Partida terminada','对局结束','खेल समाप्त'],
+'Connexion impossible':['Sign-in failed','No se pudo iniciar sesión','登录失败','लॉग इन विफल'],
+'Comment jouer':['How to play','Cómo jugar','玩法说明','कैसे खेलें'],
+'Statistiques en ligne':['Online statistics','Estadísticas en línea','在线统计','ऑनलाइन आँकड़े'],
+'Statistiques (invité)':['Statistics (guest)','Estadísticas (invitado)','统计（访客）','आँकड़े (अतिथि)'],
+'Jouer en ligne':['Play online','Jugar en línea','在线游戏','ऑनलाइन खेलें'],
+'Créer un salon':['Create a room','Crear una sala','创建房间','रूम बनाएँ'],
+'Rejoindre un salon':['Join a room','Unirse a una sala','加入房间','रूम में शामिल हों'],
+'Rejouer':['Play again','Jugar de nuevo','再来一局','फिर खेलें'],
+'🏆 Victoire !':['🏆 Victory!','🏆 ¡Victoria!','🏆 胜利！','🏆 जीत!'],
+'Feutre classique':['Classic felt','Fieltro clásico','经典桌布','क्लासिक फेल्ट'],
+'Bois chess.com':['Chess.com wood','Madera chess.com','Chess.com 木纹','Chess.com लकड़ी'],
+'Nuit saphir':['Sapphire night','Noche zafiro','蓝宝石之夜','नीलम रात'],
+'Rubis royal':['Royal ruby','Rubí real','皇家红宝石','शाही रूबी'],
+'Forêt brumeuse':['Misty forest','Bosque brumoso','雾林','धुंधला जंगल'],
+'Coucher de soleil':['Sunset','Atardecer','日落','सूर्यास्त'],
+'Glace arctique':['Arctic ice','Hielo ártico','北极冰','आर्कटिक बर्फ'],
+'Violet néon':['Neon violet','Violeta neón','霓虹紫','नियॉन बैंगनी'],
+'Légende 7CARDS':['7CARDS Legend','Leyenda 7CARDS','7CARDS 传奇','7CARDS लीजेंड'],
+'Toujours débloqué':['Always unlocked','Siempre desbloqueado','始终解锁','हमेशा अनलॉक'],
+'Débloqué':['Unlocked','Desbloqueado','已解锁','अनलॉक'],
+'✓ Actif':['✓ Active','✓ Activo','✓ 使用中','✓ सक्रिय'],
+};
+const I18N_PAT=[
+ [/^(.+) réfléchit…$/,(m,l)=>m[1]+[' is thinking…',' está pensando…',' 正在思考…',' सोच रहा है…'][l]],
+ [/^(\d+) min de jeu$/,(m,l)=>m[1]+[' min of play',' min de juego',' 分钟游戏',' मिनट खेल'][l]],
+ [/^(\d+) h de jeu$/,(m,l)=>m[1]+[' h of play',' h de juego',' 小时游戏',' घंटे खेल'][l]],
+ [/^(\d+) Elo$/,(m,l)=>m[1]+' Elo'],
+ [/^(\d+) Elo ou (\d+) h de jeu$/,(m,l)=>m[1]+[' Elo or ',' Elo o ',' Elo 或 ',' Elo या '][l]+m[2]+[' h of play',' h de juego',' 小时游戏',' घंटे खेल'][l]],
+ [/^Elo (\d+) · Temps de jeu (.+) · (\d+)\/(\d+) thèmes débloqués$/,(m,l)=>'Elo '+m[1]+[' · Play time ',' · Tiempo de juego ',' · 游戏时间 ',' · खेल समय '][l]+m[2]+' · '+m[3]+'/'+m[4]+[' themes unlocked',' temas desbloqueados',' 个主题已解锁',' थीम अनलॉक'][l]],
+ [/^👑 Compte créateur : tout est débloqué\. (.*)$/,(m,l)=>['👑 Creator account: everything is unlocked. ','👑 Cuenta creadora: todo desbloqueado. ','👑 创作者账户：全部解锁。','👑 क्रिएटर खाता: सब अनलॉक है। '][l]+m[1]],
+];
+const LANGS=['en','es','zh','hi'];
+function detectLang(){const saved=localStorage.getItem('7cards_lang');
+ if(saved&&saved!=='auto')return saved;
+ const nav=(navigator.language||'en').slice(0,2).toLowerCase();
+ return ['fr','en','es','zh','hi'].includes(nav)?nav:'en'}
+const LANG=detectLang(),LI=LANGS.indexOf(LANG);
+function trText(t){if(LI<0)return t;const e=I18N[t];if(e)return e[LI];
+ for(const[re,f]of I18N_PAT){const m=t.match(re);if(m)return f(m,LI)}return t}
+const origText=new WeakMap();
+function translateTree(root){if(LI<0||!root)return;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
+  const p=n.parentElement;if(!p||['SCRIPT','STYLE','TEXTAREA'].includes(p.tagName))return NodeFilter.FILTER_REJECT;
+  if(p.closest('#board,#hand,#opps,#meb,#avs'))return NodeFilter.FILTER_REJECT;
+  return n.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ for(const n of nodes){if(!origText.has(n))origText.set(n,n.nodeValue);
+  const o=origText.get(n),t=o.trim(),tr=trText(t);
+  if(tr!==t)n.nodeValue=o.replace(t,tr)}
+ root.querySelectorAll&&root.querySelectorAll('[placeholder]').forEach(el=>{
+  if(!el.dataset.phOrig)el.dataset.phOrig=el.placeholder;
+  el.placeholder=trText(el.dataset.phOrig)})}
+document.documentElement.lang=LANG;
+translateTree(document.body);
+let trBusy=false;
+new MutationObserver(()=>{if(trBusy||LI<0)return;trBusy=true;requestAnimationFrame(()=>{translateTree(document.body);trBusy=false})})
+ .observe(document.body,{childList:true,subtree:true,characterData:true});
+const langSel=document.querySelector('#lang');
+if(langSel){langSel.value=localStorage.getItem('7cards_lang')||'auto';
+ langSel.onchange=()=>{localStorage.setItem('7cards_lang',langSel.value);
+  try{P.lang=langSel.value;save()}catch(e){}
+  location.reload()}}
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body></html>
